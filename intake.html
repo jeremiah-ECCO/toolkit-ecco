@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECCO — Patron Toolkit Intake</title>
+<meta name="description" content="Request a tailored Patron Toolkit. Three sections, about ten minutes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --obsidian:#0a0a0f;--onyx:#111118;--slate:#1a1a24;--graphite:#2a2a38;
+  --silver:#8a8a9a;--pearl:#c8c8d4;--diamond:#e8e8f0;--white:#f4f4f8;
+  --glass-border:rgba(200,200,212,0.08);--glass-fill:rgba(255,255,255,0.02);
+  --accent:#4fd1c5;--accent-dim:rgba(79,209,197,0.15);--accent-core:#00f0ff;
+  --gold:#C9B79C;--gold-dim:rgba(201,183,156,0.12);--red:#ef4444;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Outfit',system-ui,sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--obsidian);color:var(--pearl);font-family:var(--sans);font-weight:300;line-height:1.7;font-size:15px;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at 20% 20%,rgba(79,209,197,0.03) 0%,transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(201,183,156,0.025) 0%,transparent 50%);animation:ambient 30s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+@keyframes ambient{0%{transform:translate(0,0)}100%{transform:translate(-2%,-1%)}}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
+
+/* ─── Persistent two-row fixed nav (mirrors scanner) ─── */
+.ecco-nav{position:fixed;top:50px;left:0;right:0;z-index:100;background:rgba(6,6,10,0.62);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(79,209,197,0.14);box-shadow:0 8px 60px rgba(0,0,0,0.55),0 0 0 1px rgba(255,255,255,0.02) inset}
+.ecco-nav-top{display:flex;align-items:center;justify-content:space-between;padding:14px 24px 10px}
+.ecco-nav-brand{font-family:var(--serif);font-size:15px;color:var(--white);text-decoration:none;font-weight:400;letter-spacing:0.02em}
+.ecco-nav-brand em{font-style:italic;color:var(--accent)}
+.ecco-nav-links{display:flex;gap:20px;align-items:center}
+.ecco-nav-links a{font-family:var(--sans);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--silver);text-decoration:none;font-weight:400;transition:color 0.2s;-webkit-tap-highlight-color:transparent}
+.ecco-nav-links a:hover{color:var(--accent)}
+.ecco-nav-links a.nav-active{color:var(--accent)}
+.ecco-nav-subtabs{display:flex;align-items:center;gap:4px;padding:0 20px 10px;flex-wrap:wrap}
+.ecco-nav-subtabs .subtabs-label{font-family:var(--sans);font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:rgba(200,200,212,0.3);margin-right:6px}
+.sub-tab{font-family:var(--sans);font-size:9px;letter-spacing:0.14em;text-transform:uppercase;font-weight:500;color:rgba(200,200,212,0.45);text-decoration:none;padding:3px 9px;border:1px solid rgba(200,200,212,0.07);border-radius:3px;background:rgba(255,255,255,0.02);transition:all 0.2s;white-space:nowrap}
+.sub-tab:hover{color:var(--accent);border-color:rgba(79,209,197,0.3);background:rgba(79,209,197,0.05)}
+.sub-tab.active-tab{color:var(--accent);border-color:rgba(79,209,197,0.35);background:rgba(79,209,197,0.07)}
+.sub-tab-sep{color:rgba(200,200,212,0.15);font-size:9px;margin:0 1px}
+@media(max-width:680px){.ecco-nav-top{padding:10px 16px 8px}.ecco-nav-subtabs{padding:0 16px 8px;gap:3px}.ecco-nav-links{gap:14px}.ecco-nav-links a{font-size:10px}}
+
+/* ─── BACKGROUND FLOWERS (top + bottom mirror, mirrors scanner) ─── */
+.ecco-fol-wrap{position:absolute;left:50%;width:900px;height:900px;pointer-events:none;z-index:0;overflow:visible}
+.ecco-fol-wrap-top{top:-39px;transform:translate(-50%,-66%)}
+.ecco-fol-wrap-bot{bottom:-39px;transform:translate(-50%,66%)}
+.ecco-fol-wrap svg{overflow:visible;display:block;width:100%;height:100%}
+.page-clip{position:relative;overflow:hidden}
+@keyframes fol-drift-top{0%,100%{transform:translateY(0)}50%{transform:translateY(16px)}}
+@keyframes fol-drift-bot{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.ecco-fol-wrap-top svg{animation:fol-drift-top 40s ease-in-out infinite}
+.ecco-fol-wrap-bot svg{animation:fol-drift-bot 45s ease-in-out infinite}
+
+.wrap{position:relative;z-index:3;max-width:780px;margin:0 auto;padding:180px 24px 80px}
+@media (max-width:680px){.wrap{padding:200px 20px 60px}}
+
+.intake-hero{text-align:center;padding:30px 0 50px;border-bottom:1px solid var(--glass-border);margin-bottom:50px}
+.intake-hero .eyebrow{font-size:10px;letter-spacing:0.35em;text-transform:uppercase;color:var(--gold);font-weight:400;margin-bottom:16px}
+.intake-hero h1{font-family:var(--serif);font-size:clamp(2rem,4.5vw,2.8rem);font-weight:300;color:var(--white);line-height:1.2;margin-bottom:18px}
+.intake-hero h1 em{font-style:italic;color:var(--accent)}
+.intake-hero p{font-size:15px;color:var(--pearl);max-width:560px;margin:0 auto;line-height:1.7}
+
+.section-block{margin-bottom:48px;padding:36px 36px;background:var(--glass-fill);border:1px solid var(--glass-border);border-radius:16px;backdrop-filter:blur(16px) saturate(130%);-webkit-backdrop-filter:blur(16px) saturate(130%);position:relative}
+.section-block::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-dim),transparent);opacity:0.5}
+.section-block .sb-num{font-family:var(--serif);font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;font-weight:400}
+.section-block h2{font-family:var(--serif);font-size:1.55rem;font-weight:400;color:var(--white);margin-bottom:8px;line-height:1.3}
+.section-block h2 em{font-style:italic;color:var(--accent)}
+.section-block .sb-lede{font-size:13.5px;color:var(--silver);margin-bottom:28px;line-height:1.65;font-style:italic;font-family:var(--serif)}
+@media (max-width:560px){.section-block{padding:28px 22px}}
+
+.field{margin-bottom:24px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:10px}
+.field label .req{color:var(--accent);margin-left:4px}
+.field .hint{font-size:12px;color:var(--silver);margin-top:6px;font-style:italic;font-family:var(--serif);line-height:1.5}
+.field input[type="text"],.field input[type="email"],.field select,.field textarea{
+  width:100%;background:rgba(0,0,0,0.4);border:1px solid var(--glass-border);border-radius:10px;padding:13px 16px;color:var(--white);font-family:var(--sans);font-size:14px;font-weight:300;outline:none;transition:border-color 0.25s
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(79,209,197,0.4);background:rgba(0,0,0,0.5)}
+.field input::placeholder,.field textarea::placeholder{color:var(--silver);font-weight:300}
+.field textarea{resize:vertical;min-height:90px;line-height:1.6;font-family:var(--sans)}
+.field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%234fd1c5' d='M4 6l4 4 4-4z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:42px}
+.field select option{background:var(--obsidian);color:var(--white)}
+
+.diag-block{padding:18px 20px;border:1px solid var(--glass-border);border-radius:10px;background:rgba(255,255,255,0.012);margin-bottom:14px}
+.diag-block:last-child{margin-bottom:0}
+.diag-block .diag-q{font-size:13.5px;color:var(--pearl);margin-bottom:12px;line-height:1.55}
+.diag-block .diag-q strong{color:var(--white);font-weight:500}
+.diag-options{display:flex;gap:10px;flex-wrap:wrap}
+.diag-options label{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;letter-spacing:0.04em;color:var(--silver);text-transform:none;margin:0;padding:8px 14px;border:1px solid var(--glass-border);border-radius:20px;background:rgba(255,255,255,0.012);transition:all 0.25s;font-weight:300}
+.diag-options label:hover{border-color:rgba(79,209,197,0.3);color:var(--pearl)}
+.diag-options input[type="radio"]{appearance:none;width:11px;height:11px;border:1px solid var(--silver);border-radius:50%;margin:0;cursor:pointer;transition:all 0.25s;flex-shrink:0}
+.diag-options input[type="radio"]:checked{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 2px rgba(79,209,197,0.2)}
+.diag-options label:has(input:checked){border-color:rgba(79,209,197,0.4);color:var(--accent);background:rgba(79,209,197,0.05)}
+
+.consent-block{margin-bottom:32px;padding:22px 26px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(201,183,156,0.025)}
+.consent-block label{display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-size:13px;color:var(--pearl);line-height:1.6;font-weight:300;letter-spacing:normal;text-transform:none;margin:0}
+.consent-block input[type="checkbox"]{appearance:none;width:16px;height:16px;border:1px solid var(--silver);border-radius:4px;flex-shrink:0;margin-top:2px;cursor:pointer;transition:all 0.25s;position:relative}
+.consent-block input[type="checkbox"]:checked{border-color:var(--accent);background:var(--accent)}
+.consent-block input[type="checkbox"]:checked::after{content:'✓';position:absolute;top:-2px;left:2px;color:var(--obsidian);font-size:13px;font-weight:700}
+
+.submit-block{text-align:center;margin-top:8px}
+.submit-btn{display:inline-block;background:transparent;border:1px solid var(--accent);color:var(--accent);font-family:var(--sans);font-size:12px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;padding:18px 48px;border-radius:8px;cursor:pointer;transition:all 0.3s;-webkit-tap-highlight-color:transparent}
+.submit-btn:hover{background:rgba(79,209,197,0.08);box-shadow:0 0 40px rgba(79,209,197,0.15);transform:translateY(-1px)}
+.submit-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.submit-meta{margin-top:14px;font-size:11px;color:var(--silver);letter-spacing:0.06em;font-style:italic;font-family:var(--serif)}
+
+.confirmation{display:none;text-align:center;padding:80px 30px;background:var(--glass-fill);border:1px solid rgba(79,209,197,0.2);border-radius:18px;margin-top:30px}
+.confirmation.active{display:block;animation:fadeIn 0.5s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.confirmation .check{font-size:48px;color:var(--accent);margin-bottom:20px;line-height:1}
+.confirmation h2{font-family:var(--serif);font-size:2rem;font-weight:300;color:var(--white);margin-bottom:14px}
+.confirmation h2 em{color:var(--accent);font-style:italic}
+.confirmation p{font-size:14px;color:var(--pearl);max-width:520px;margin:0 auto 16px;line-height:1.75}
+.confirmation .ref-id{display:inline-block;margin-top:18px;padding:10px 20px;background:rgba(79,209,197,0.05);border:1px solid rgba(79,209,197,0.15);border-radius:8px;font-size:11px;letter-spacing:0.1em;color:var(--accent);font-family:'Outfit',monospace}
+
+.error-msg{display:none;color:var(--red);font-size:12px;margin-top:14px;text-align:center;padding:10px;border:1px solid rgba(239,68,68,0.2);border-radius:8px;background:rgba(239,68,68,0.05)}
+.error-msg.active{display:block}
+
+/* ─── FOOTER (mirrors scanner) ─── */
+.ecco-footer{text-align:center;margin-top:80px;padding:0 24px;position:relative;z-index:1}
+.ecco-footer-diamond{margin:0 auto 18px;opacity:0.2;width:36px;height:36px}
+.ecco-footer-diamond svg{width:100%;height:100%;fill:none;stroke:var(--pearl);stroke-width:1}
+.ecco-footer-top-line{padding-top:28px}
+.ecco-footer-www{margin-bottom:8px}
+.ecco-footer-www a{font-family:var(--sans);font-weight:500;font-size:0.9rem;letter-spacing:2px;color:rgba(79,209,197,0.5);text-decoration:none;transition:color 0.3s,text-shadow 0.3s}
+.ecco-footer-www a:hover{color:var(--accent);text-shadow:0 0 12px rgba(79,209,197,0.6)}
+.ecco-footer-tag{font-family:var(--sans);font-weight:600;font-size:12px;letter-spacing:5px;text-transform:uppercase;color:var(--diamond);text-shadow:0 0 10px rgba(79,209,197,0.15);margin-bottom:14px}
+.ecco-footer-links{display:flex;flex-wrap:wrap;gap:6px 0;justify-content:center;align-items:center;margin-bottom:16px}
+.ecco-footer-links a{font-family:var(--sans);font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);text-decoration:none;font-weight:400;transition:opacity 0.2s}
+.ecco-footer-links a:hover{opacity:0.6}
+.ecco-footer-sep{color:var(--silver);margin:0 6px;font-size:11px;opacity:0.5}
+.ecco-footer-social{display:flex;gap:14px;justify-content:center;margin:14px 0 8px}
+.ecco-footer-social a{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:1px solid rgba(79,209,197,0.15);color:var(--silver);text-decoration:none;transition:all 0.25s ease}
+.ecco-footer-social a:hover{border-color:rgba(79,209,197,0.4);color:var(--accent);background:rgba(79,209,197,0.05)}
+.ecco-footer-social svg{width:13px;height:13px;fill:currentColor}
+.ecco-footer-meta{font-size:10px;color:rgba(255,255,255,0.45);letter-spacing:0.5px;line-height:1.7;margin-top:6px}
+</style>
+</head>
+<body>
+
+<!-- ═══ TOP FLOWER (bleeds down through nav band) ═══ -->
+<div class="ecco-fol-wrap ecco-fol-wrap-top"><svg viewBox="0 0 100 100" width="800" height="800" style="overflow:visible;display:block">
+  <defs><filter id="fol-glow-t"><feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2.4"><circle cx="50" cy="50" r="20"/><circle cx="50" cy="30" r="20"/><circle cx="50" cy="70" r="20"/><circle cx="32.68" cy="40" r="20"/><circle cx="67.32" cy="40" r="20"/><circle cx="32.68" cy="60" r="20"/><circle cx="67.32" cy="60" r="20"/><circle cx="50" cy="10" r="20"/><circle cx="50" cy="90" r="20"/><circle cx="15.36" cy="30" r="20"/><circle cx="84.64" cy="30" r="20"/><circle cx="15.36" cy="70" r="20"/><circle cx="84.64" cy="70" r="20"/><circle cx="32.68" cy="20" r="20"/><circle cx="67.32" cy="20" r="20"/><circle cx="32.68" cy="80" r="20"/><circle cx="67.32" cy="80" r="20"/><circle cx="15.36" cy="50" r="20"/><circle cx="84.64" cy="50" r="20"/></g>
+  <g fill="none" stroke="var(--accent)" stroke-width="0.3" opacity="0.4" filter="url(#fol-glow-t)"><circle cx="50" cy="50" r="20"/><circle cx="50" cy="30" r="20"/><circle cx="50" cy="70" r="20"/><circle cx="32.68" cy="40" r="20"/><circle cx="67.32" cy="40" r="20"/><circle cx="32.68" cy="60" r="20"/><circle cx="67.32" cy="60" r="20"/><circle cx="50" cy="10" r="20"/><circle cx="50" cy="90" r="20"/><circle cx="15.36" cy="30" r="20"/><circle cx="84.64" cy="30" r="20"/><circle cx="15.36" cy="70" r="20"/><circle cx="84.64" cy="70" r="20"/><circle cx="32.68" cy="20" r="20"/><circle cx="67.32" cy="20" r="20"/><circle cx="32.68" cy="80" r="20"/><circle cx="67.32" cy="80" r="20"/><circle cx="15.36" cy="50" r="20"/><circle cx="84.64" cy="50" r="20"/></g>
+</svg></div>
+
+<!-- ═══ PERSISTENT NAV (two-row, mirrors scanner) ═══ -->
+<nav class="ecco-nav">
+  <div class="ecco-nav-top">
+    <a href="https://etherealconnectionsco.com" class="ecco-nav-brand">Ethereal Connections <em>Co.</em></a>
+    <div class="ecco-nav-links">
+      <a href="https://etherealconnectionsco.com" target="_blank" rel="noopener">Main Site</a>
+      <a href="https://scan.etherealconnectionsco.com" target="_blank" rel="noopener">Scanner</a>
+      <a href="https://library.etherealconnectionsco.com" target="_blank" rel="noopener">Library</a>
+      <a href="index.html" target="_blank" rel="noopener" class="nav-active">Toolkit Index</a>
+      <a href="https://commission.etherealconnectionsco.com" target="_blank" rel="noopener" style="color:var(--accent);border:1px solid rgba(79,209,197,0.3);padding:4px 12px;border-radius:4px;background:rgba(79,209,197,0.06)">Commission →</a>
+    </div>
+  </div>
+  <div class="ecco-nav-subtabs">
+    <span class="subtabs-label">Tools:</span>
+    <a href="https://scan.etherealconnectionsco.com" target="_blank" rel="noopener" class="sub-tab">AI Scanner</a>
+    <span class="sub-tab-sep">·</span>
+    <a href="https://library.etherealconnectionsco.com" target="_blank" rel="noopener" class="sub-tab">AI Library</a>
+    <span class="sub-tab-sep">·</span>
+    <a href="https://commission.etherealconnectionsco.com" target="_blank" rel="noopener" class="sub-tab">Commission Brief</a>
+    <span class="sub-tab-sep">·</span>
+    <a href="https://blueprint.etherealconnectionsco.com" target="_blank" rel="noopener" class="sub-tab">Integrity Blueprint</a>
+  </div>
+</nav>
+
+<div class="page-clip">
+<div class="wrap">
+
+  <div class="intake-hero">
+    <div class="eyebrow">Patron Toolkit Intake</div>
+    <h1>Tell us about your <em>stack</em>.</h1>
+    <p>Three short sections. About ten minutes. Everything you write here directly informs the toolkit you receive — there are no boilerplate questions and no answer is wasted.</p>
+  </div>
+
+  <form id="patron-intake-form" novalidate>
+
+    <!-- ─────── SECTION 1: CONTACT + INDUSTRY ─────── -->
+    <div class="section-block">
+      <div class="sb-num">Section 01 · Five fields</div>
+      <h2>Who you are &amp; what you <em>do</em></h2>
+      <p class="sb-lede">Industry context shapes which slice of the Library gets pulled into the curation.</p>
+
+      <div class="field">
+        <label>Your name<span class="req">*</span></label>
+        <input type="text" name="name" required placeholder="First and last">
+      </div>
+
+      <div class="field">
+        <label>Email<span class="req">*</span></label>
+        <input type="email" name="email" required placeholder="you@yourcompany.com">
+        <div class="hint">Where the toolkit and any clarifying questions get sent.</div>
+      </div>
+
+      <div class="field">
+        <label>Company<span class="req">*</span></label>
+        <input type="text" name="company" required placeholder="Company name">
+      </div>
+
+      <div class="field">
+        <label>Primary industry vertical<span class="req">*</span></label>
+        <select name="vertical" required>
+          <option value="">Select a vertical…</option>
+          <optgroup label="Finance &amp; Regulated Money">
+            <option value="financial">Wealth Management / Investment Advisory</option>
+            <option value="banking">Banking / Consumer Lending</option>
+            <option value="capitalmarkets">Capital Markets / Algorithmic Trading</option>
+            <option value="accounting">Accounting / Audit / Tax</option>
+            <option value="insurance">Insurance</option>
+          </optgroup>
+          <optgroup label="Healthcare &amp; Life Sciences">
+            <option value="healthcare">Healthcare</option>
+            <option value="medpractice">Medical Practice / Clinics</option>
+            <option value="pharma">Pharmaceutical / Drug Distribution</option>
+            <option value="biotech">Biotech R&amp;D / Drug Discovery</option>
+            <option value="lifesciences">Biotech / Life Sciences</option>
+          </optgroup>
+          <optgroup label="Legal &amp; Public Sector">
+            <option value="legal">Legal / Law Firms</option>
+            <option value="federal">Federal Government / Agencies</option>
+            <option value="statelocal">State &amp; Local Government</option>
+            <option value="lawenforcement">Law Enforcement / Public Safety</option>
+            <option value="intelligence">Intelligence / Security Services</option>
+            <option value="defense">Defense / Military Contractors</option>
+            <option value="political">Public Sector &amp; Political Campaigns</option>
+          </optgroup>
+          <optgroup label="Technology &amp; Cybersecurity">
+            <option value="bigtech">Enterprise SaaS / B2B Tech</option>
+            <option value="consumertech">Consumer Tech / Platforms</option>
+            <option value="cybersecurity">Cybersecurity / InfoSec</option>
+            <option value="telecom">Telecommunications</option>
+          </optgroup>
+          <optgroup label="Creative, Media &amp; Sports">
+            <option value="creative">Creative Industries &amp; IP</option>
+            <option value="media">Media / Journalism / Broadcasting</option>
+            <option value="sports">Sports / Athletics</option>
+          </optgroup>
+          <optgroup label="Education &amp; Research">
+            <option value="education">K-12 / EdTech</option>
+            <option value="highered">Higher Ed / Research Institutions</option>
+            <option value="nonprofit">Nonprofits / NGOs</option>
+          </optgroup>
+          <optgroup label="Built Environment &amp; Property">
+            <option value="construction">Construction / AEC</option>
+            <option value="engineering">Engineering / Infrastructure</option>
+            <option value="proptech">PropTech / Smart Buildings</option>
+            <option value="realestate">Real Estate / Brokerage</option>
+          </optgroup>
+          <optgroup label="Industry, Energy &amp; Logistics">
+            <option value="manufacturing">Manufacturing / Industrial</option>
+            <option value="aerospace">Aerospace / Aviation</option>
+            <option value="automotive">Automotive / Mobility</option>
+            <option value="energy">Energy / Utilities</option>
+            <option value="agriculture">Agriculture / Food &amp; Beverage</option>
+            <option value="logistics">Logistics &amp; Supply Chain</option>
+          </optgroup>
+          <optgroup label="Consumer &amp; Services">
+            <option value="retail">Retail / eCommerce</option>
+            <option value="hospitality">Hospitality / Travel</option>
+            <option value="hr">Human Resources / Staffing</option>
+          </optgroup>
+          <option value="other">Other (describe in sub-vertical)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Sub-vertical or specialization</label>
+        <input type="text" name="sub_vertical" placeholder="e.g., commercial real estate, P&C only, M&A litigation prep">
+        <div class="hint">Optional. If you have a sharper specialization than the dropdown captures, name it here.</div>
+      </div>
+
+      <div class="field">
+        <label>Primary regulatory environment<span class="req">*</span></label>
+        <select name="reg_env" required>
+          <option value="">Select an environment…</option>
+          <option value="state-only">State-level only</option>
+          <option value="federal">Federal</option>
+          <option value="state-and-federal">State and federal</option>
+          <option value="naic">NAIC / state insurance regulator</option>
+          <option value="sec-finra">SEC / FINRA</option>
+          <option value="hipaa">HIPAA</option>
+          <option value="eu-uk">EU / UK</option>
+          <option value="multi-jurisdiction">Multi-jurisdiction</option>
+          <option value="none">None / minimal</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Approximate scale<span class="req">*</span></label>
+        <select name="scale" required>
+          <option value="">Select a scale…</option>
+          <option value="solo">Solo operator</option>
+          <option value="small">Small team (2–10)</option>
+          <option value="mid">Mid-size (10–50)</option>
+          <option value="larger">Larger (50+)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ─────── SECTION 2: CURRENT STACK ─────── -->
+    <div class="section-block">
+      <div class="sb-num">Section 02 · Four fields</div>
+      <h2>Your current AI <em>stack</em></h2>
+      <p class="sb-lede">Honest inventory beats aspirational. The toolkit needs to know what you actually run, not what you wish you ran.</p>
+
+      <div class="field">
+        <label>Tools currently in active use<span class="req">*</span></label>
+        <textarea name="current_stack" required placeholder="List the AI tools you use today — names are fine. Example: ChatGPT Plus, Claude Pro, Otter for transcription, an internal Make.com workflow."></textarea>
+        <div class="hint">If you're not sure whether something counts as "AI," include it anyway and let the curation sort it out.</div>
+      </div>
+
+      <div class="field">
+        <label>Tools you tried and abandoned</label>
+        <textarea name="abandoned_tools" placeholder="Optional. If you've tried something and dropped it, name it here and — if you remember — what made you stop."></textarea>
+        <div class="hint">Knowing what didn't work for you is often more useful than knowing what did.</div>
+      </div>
+
+      <div class="field">
+        <label>Where AI lives in your workflow today<span class="req">*</span></label>
+        <select name="workflow_layer" required>
+          <option value="">Select the closest fit…</option>
+          <option value="intake">Intake / data ingestion</option>
+          <option value="processing">Processing / analysis</option>
+          <option value="output">Output / client deliverables</option>
+          <option value="governance">Governance / compliance / oversight</option>
+          <option value="multiple">Multiple layers</option>
+          <option value="none-yet">Not deployed yet</option>
+        </select>
+        <div class="hint">Maps to ECCO's five-layer stack model. If it touches multiple layers, pick "multiple."</div>
+      </div>
+
+      <div class="field">
+        <label>Annual budget envelope for AI tooling<span class="req">*</span></label>
+        <select name="budget_range" required>
+          <option value="">Select a range…</option>
+          <option value="under-2k">Under $2,000 / year</option>
+          <option value="2k-10k">$2,000 – $10,000 / year</option>
+          <option value="10k-25k">$10,000 – $25,000 / year</option>
+          <option value="25k-100k">$25,000 – $100,000 / year</option>
+          <option value="100k-plus">$100,000+ / year</option>
+          <option value="no-defined-budget">No defined budget yet</option>
+        </select>
+        <div class="hint">Range, not exact. Used to keep recommendations realistic at your scale.</div>
+      </div>
+    </div>
+
+    <!-- ─────── SECTION 3: DIAGNOSTIC + PAIN POINTS ─────── -->
+    <div class="section-block">
+      <div class="sb-num">Section 03 · Six questions</div>
+      <h2>The <em>diagnostic</em></h2>
+      <p class="sb-lede">A short version of the Scanner's five-layer audit, plus two free-text questions. This is the section the toolkit's recommendations are built from.</p>
+
+      <div class="diag-block">
+        <div class="diag-q"><strong>Layer 1 — Data ingestion.</strong> Do you have a documented record of where every input to your AI tools originated, who consented to it, and what its retention policy is?</div>
+        <div class="diag-options">
+          <label><input type="radio" name="diag_1" value="yes" required>Yes, documented</label>
+          <label><input type="radio" name="diag_1" value="partial">Partial</label>
+          <label><input type="radio" name="diag_1" value="no">No</label>
+          <label><input type="radio" name="diag_1" value="unsure">Unsure</label>
+        </div>
+      </div>
+
+      <div class="diag-block">
+        <div class="diag-q"><strong>Layer 2 — Processing &amp; storage.</strong> Can you produce a list of every system that has ever held client-identifying data that touches your AI workflow?</div>
+        <div class="diag-options">
+          <label><input type="radio" name="diag_2" value="yes" required>Yes</label>
+          <label><input type="radio" name="diag_2" value="partial">Partial</label>
+          <label><input type="radio" name="diag_2" value="no">No</label>
+          <label><input type="radio" name="diag_2" value="unsure">Unsure</label>
+        </div>
+      </div>
+
+      <div class="diag-block">
+        <div class="diag-q"><strong>Layer 3 — AI processing.</strong> For every AI-assisted decision in your workflow, can you produce the model version, the prompt, and the response that produced it?</div>
+        <div class="diag-options">
+          <label><input type="radio" name="diag_3" value="yes" required>Yes</label>
+          <label><input type="radio" name="diag_3" value="partial">Partial</label>
+          <label><input type="radio" name="diag_3" value="no">No</label>
+          <label><input type="radio" name="diag_3" value="unsure">Unsure</label>
+        </div>
+      </div>
+
+      <div class="diag-block">
+        <div class="diag-q"><strong>Layer 4 — Output &amp; distribution.</strong> Is every AI-generated output that leaves your organization tagged or logged in a way you could audit later?</div>
+        <div class="diag-options">
+          <label><input type="radio" name="diag_4" value="yes" required>Yes</label>
+          <label><input type="radio" name="diag_4" value="partial">Partial</label>
+          <label><input type="radio" name="diag_4" value="no">No</label>
+          <label><input type="radio" name="diag_4" value="unsure">Unsure</label>
+        </div>
+      </div>
+
+      <div class="diag-block">
+        <div class="diag-q"><strong>Layer 5 — Governance.</strong> Do you have a written policy stating who is allowed to use which AI tools for which kinds of work, and is it actually enforced?</div>
+        <div class="diag-options">
+          <label><input type="radio" name="diag_5" value="yes" required>Yes</label>
+          <label><input type="radio" name="diag_5" value="partial">Partial</label>
+          <label><input type="radio" name="diag_5" value="no">No</label>
+          <label><input type="radio" name="diag_5" value="unsure">Unsure</label>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:28px">
+        <label>The workflow you've been trying to operationalize<span class="req">*</span></label>
+        <textarea name="operationalize" required placeholder="What's the AI workflow you've been trying to make stick and can't quite get there? Be specific. The more concrete this is, the more useful the toolkit will be."></textarea>
+      </div>
+
+      <div class="field">
+        <label>What would make the next 90 days feel like a win?<span class="req">*</span></label>
+        <textarea name="ninety_day_win" required placeholder="Define the win. One paragraph is plenty. The toolkit's deployment sequence is built backward from this answer."></textarea>
+      </div>
+    </div>
+
+    <!-- ─────── CONSENT + SUBMIT ─────── -->
+    <div class="consent-block">
+      <label>
+        <input type="checkbox" name="consent" required>
+        <span>I understand the Patron Toolkit is a $7,500 flat-fee, one-time deliverable. Submitting this intake is a request, not a payment — ECCO will reply within two business days to confirm fit, scope, and the engagement timeline before any invoice is issued.</span>
+      </label>
+    </div>
+
+    <div class="submit-block">
+      <button type="submit" class="submit-btn" id="submit-btn">Submit Intake →</button>
+      <div class="submit-meta">Routes to ECCO · Encrypted in transit · No third-party retargeting</div>
+      <div class="error-msg" id="error-msg"></div>
+    </div>
+
+  </form>
+
+  <div class="confirmation" id="confirmation">
+    <div class="check">✓</div>
+    <h2>Intake <em>received</em>.</h2>
+    <p>Your submission has landed in ECCO's queue. Jeremiah will review it personally and reply within two business days to confirm fit, scope, and the engagement timeline.</p>
+    <p>If for any reason ECCO can't honor the standard seven-to-ten-day delivery window when your intake arrives, you'll be told before anything is invoiced — not after.</p>
+    <p>In the meantime, the Library and Scanner remain free and open. If they answer your question before ECCO replies, that's a perfectly good outcome too.</p>
+    <div class="ref-id" id="ref-id"></div>
+  </div>
+
+  <div class="ecco-footer">
+    <div class="ecco-footer-diamond">
+      <svg viewBox="0 0 40 40"><path d="M20 2 L38 16 L20 38 L2 16 Z"/><path d="M2 16 L38 16"/><path d="M20 2 L12 16"/><path d="M20 2 L28 16"/><path d="M12 16 L20 38"/><path d="M28 16 L20 38"/></svg>
+    </div>
+    <div class="ecco-footer-top-line">
+      <div class="ecco-footer-www"><a href="https://www.etherealconnectionsco.com" target="_blank" rel="noopener">www.etherealconnectionsco.com</a></div>
+      <div class="ecco-footer-tag">Infrastructure over influence.</div>
+      <div class="ecco-footer-links">
+        <a href="https://scan.etherealconnectionsco.com/" target="_blank" rel="noopener">Scanner</a>
+        <span class="ecco-footer-sep">·</span>
+        <a href="https://library.etherealconnectionsco.com/" target="_blank" rel="noopener">Library</a>
+        <span class="ecco-footer-sep">·</span>
+        <a href="https://commission.etherealconnectionsco.com/" target="_blank" rel="noopener">Commission</a>
+        <span class="ecco-footer-sep">·</span>
+        <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>
+        <span class="ecco-footer-sep">·</span>
+        <a href="terms.html" target="_blank" rel="noopener">Terms</a>
+      </div>
+      <div class="ecco-footer-social">
+        <a href="https://www.linkedin.com/in/jeremiah-hearne-b0611413/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+        <a href="https://www.instagram.com/etherealconnectionco/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a>
+      </div>
+      <div class="ecco-footer-meta">
+        Ethereal Connections Co. · Denver, Colorado · Founded 2025<br>
+        © 2026 · Est. 2025 · All rights reserved.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ BOTTOM FLOWER — TRUE MIRROR of top. Inside .page-clip so off-page lower 66% is clipped. ═══ -->
+<div class="ecco-fol-wrap ecco-fol-wrap-bot"><svg viewBox="0 0 100 100" width="800" height="800" style="overflow:visible;display:block">
+  <defs><filter id="fol-glow-b"><feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <g fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2.4"><circle cx="50" cy="50" r="20"/><circle cx="50" cy="30" r="20"/><circle cx="50" cy="70" r="20"/><circle cx="32.68" cy="40" r="20"/><circle cx="67.32" cy="40" r="20"/><circle cx="32.68" cy="60" r="20"/><circle cx="67.32" cy="60" r="20"/><circle cx="50" cy="10" r="20"/><circle cx="50" cy="90" r="20"/><circle cx="15.36" cy="30" r="20"/><circle cx="84.64" cy="30" r="20"/><circle cx="15.36" cy="70" r="20"/><circle cx="84.64" cy="70" r="20"/><circle cx="32.68" cy="20" r="20"/><circle cx="67.32" cy="20" r="20"/><circle cx="32.68" cy="80" r="20"/><circle cx="67.32" cy="80" r="20"/><circle cx="15.36" cy="50" r="20"/><circle cx="84.64" cy="50" r="20"/></g>
+  <g fill="none" stroke="var(--accent)" stroke-width="0.3" opacity="0.4" filter="url(#fol-glow-b)"><circle cx="50" cy="50" r="20"/><circle cx="50" cy="30" r="20"/><circle cx="50" cy="70" r="20"/><circle cx="32.68" cy="40" r="20"/><circle cx="67.32" cy="40" r="20"/><circle cx="32.68" cy="60" r="20"/><circle cx="67.32" cy="60" r="20"/><circle cx="50" cy="10" r="20"/><circle cx="50" cy="90" r="20"/><circle cx="15.36" cy="30" r="20"/><circle cx="84.64" cy="30" r="20"/><circle cx="15.36" cy="70" r="20"/><circle cx="84.64" cy="70" r="20"/><circle cx="32.68" cy="20" r="20"/><circle cx="67.32" cy="20" r="20"/><circle cx="32.68" cy="80" r="20"/><circle cx="67.32" cy="80" r="20"/><circle cx="15.36" cy="50" r="20"/><circle cx="84.64" cy="50" r="20"/></g>
+</svg></div>
+
+</div><!-- /.page-clip -->
+
+<script>
+// ═══ ECCO PATRON TOOLKIT INTAKE — CLIENT-SIDE HANDLER ═══
+// Routes to unified ECCO_Intake_Code_v3.gs with source = "patron_toolkit"
+
+// REPLACE WITH ACTUAL DEPLOYED GAS URL ON DEPLOY
+const GAS_ENDPOINT = "https://script.google.com/macros/s/AKfycbx1CHUtI9XR-UPRvWUtUpjoye6yqiVObqCJXXu1OZL23Ortne8KzBWXuRO6ZT_MO-d3/exec";
+
+const form = document.getElementById("patron-intake-form");
+const submitBtn = document.getElementById("submit-btn");
+const errorMsg = document.getElementById("error-msg");
+const confirmation = document.getElementById("confirmation");
+const refIdEl = document.getElementById("ref-id");
+
+form.addEventListener("submit", async function(e){
+  e.preventDefault();
+  errorMsg.classList.remove("active");
+
+  // Native validation pass
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+
+  // Lock submit
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Submitting…";
+
+  // Gather payload
+  const fd = new FormData(form);
+  const payload = {
+    source: "patron_toolkit",
+    name: fd.get("name") || "",
+    email: fd.get("email") || "",
+    company: fd.get("company") || "",
+    vertical: fd.get("vertical") || "",
+    sub_vertical: fd.get("sub_vertical") || "",
+    reg_env: fd.get("reg_env") || "",
+    scale: fd.get("scale") || "",
+    current_stack: fd.get("current_stack") || "",
+    abandoned_tools: fd.get("abandoned_tools") || "",
+    workflow_layer: fd.get("workflow_layer") || "",
+    budget_range: fd.get("budget_range") || "",
+    diag_1: fd.get("diag_1") || "",
+    diag_2: fd.get("diag_2") || "",
+    diag_3: fd.get("diag_3") || "",
+    diag_4: fd.get("diag_4") || "",
+    diag_5: fd.get("diag_5") || "",
+    operationalize: fd.get("operationalize") || "",
+    ninety_day_win: fd.get("ninety_day_win") || "",
+    consent: fd.get("consent") ? "yes" : "no",
+    submitted_at: new Date().toISOString()
+  };
+
+  // Generate a client-side reference ID for the patron's records
+  const refId = "PTK-" + Date.now().toString(36).toUpperCase();
+  payload.ref_id = refId;
+
+  try {
+    // Use no-cors POST to avoid preflight; we don't read the response, GAS confirms via email
+    await fetch(GAS_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+
+    // Optimistic confirmation — GAS will fire email + log regardless
+    form.style.display = "none";
+    document.querySelector(".consent-block").style.display = "none";
+    document.querySelector(".submit-block").style.display = "none";
+    refIdEl.textContent = "Reference: " + refId;
+    confirmation.classList.add("active");
+    confirmation.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  } catch (err) {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Submit Intake →";
+    errorMsg.textContent = "Submission failed. Please try again, or email jeremiah@etherealconnectionsco.com directly.";
+    errorMsg.classList.add("active");
+  }
+});
+</script>
+</body>
+</html>
